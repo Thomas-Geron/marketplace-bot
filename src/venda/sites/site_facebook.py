@@ -26,14 +26,23 @@ def _chave(texto):
     return "".join(c for c in texto if unicodedata.category(c) != "Mn").strip().lower()
 
 
-# cor do banco (normalizada por _chave) → rótulo da opção "Cor exterior" no FB
+# cor do banco (normalizada por _chave) → rótulos candidatos da "Cor externa" no
+# FB. O nome atual vem primeiro (dez/2026: "Prata" virou "Prateado"); o antigo
+# fica de reserva porque o Facebook muda a tela conta por conta.
 CORES_FB = {
-    "preto": "Preto", "branco": "Branco", "prata": "Prata", "cinza": "Cinza",
-    "grafite": "Cinza", "vermelho": "Vermelho", "vinho": "Vermelho",
-    "azul": "Azul", "verde": "Verde", "amarelo": "Amarelo",
-    "laranja": "Laranja", "marrom": "Marrom", "dourado": "Dourado",
-    "bege": "Bege",
+    "preto": ["Preto"], "branco": ["Branco"], "prata": ["Prateado", "Prata"],
+    "cinza": ["Cinza"], "grafite": ["Cinza"], "vermelho": ["Vermelho"],
+    "vinho": ["Bordô", "Vermelho"], "bordo": ["Bordô", "Vermelho"],
+    "azul": ["Azul"], "verde": ["Verde"], "amarelo": ["Amarelo"],
+    "laranja": ["Laranja"], "marrom": ["Marrom"], "dourado": ["Dourado"],
+    "bege": ["Bege"], "bronze": ["Bronze"], "rosa": ["Rosa"], "roxo": ["Roxo"],
+    "turquesa": ["Turquesa"],
 }
+
+# botão que publica: "Postar" desde dez/2026, antes "Publicar". Só nome EXATO:
+# por pedaço de texto casaria com "Promover classificado após publicar", que é pago.
+SEL_PUBLICAR = [f'role=button[name="{nome}"]' for nome in (
+    "Postar", "Postar agora", "Publicar", "Publicar agora")]
 
 # combustível do banco (normalizado) → rótulos candidatos da opção no FB
 COMBUSTIVEL_FB = {
@@ -339,10 +348,10 @@ class SiteFacebook(SiteAdapter):
 
         cor = veiculo.get("cor")
         if cor:
-            rotulo = CORES_FB.get(_chave(cor))
-            if not (rotulo and _selecionar_combobox(
-                    pagina, ["Cor exterior", "Cor externa"], [rotulo],
-                    "Cor exterior")):
+            rotulos = CORES_FB.get(_chave(cor))
+            if not (rotulos and _selecionar_combobox(
+                    pagina, ["Cor externa", "Cor exterior"], rotulos,
+                    "Cor externa")):
                 descricao_extra.append(f"Cor {cor}")
 
         combustivel = veiculo.get("combustivel")
@@ -381,16 +390,13 @@ class SiteFacebook(SiteAdapter):
         time.sleep(2)  # tempo para revisar visualmente
 
     def publicar(self, pagina):
-        # o formulário pode ter etapa intermediária "Avançar" antes de "Publicar"
+        # o formulário pode ter etapa intermediária "Avançar" antes do botão final
         if clicar(pagina, [
             'div[aria-label="Avançar"][role="button"]',
             'div[role="button"]:has-text("Avançar")',
         ], "Avançar"):
             pagina.wait_for_timeout(1500)
-        clicar(pagina, [
-            'div[aria-label="Publicar"][role="button"]',
-            'div[role="button"]:has-text("Publicar")',
-        ], "Publicar", obrigatorio=True)
+        clicar(pagina, SEL_PUBLICAR, "Postar", obrigatorio=True)
         pagina.wait_for_timeout(4000)
 
     def excluir_anuncio(self, pagina, veiculo):

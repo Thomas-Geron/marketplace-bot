@@ -7,7 +7,8 @@ def enviar_mensagem(pagina, mensagem, dry_run):
     print("Abrindo conversa...")
 
     # Clica no botão "Enviar mensagem"
-    botao = pagina.locator(config.SEL_BTN_ENVIAR_MSG)
+    # a página do anúncio tem uma segunda cópia deste botão, escondida
+    botao = pagina.locator(config.SEL_BTN_ENVIAR_MSG).locator("visible=true").first
     botao.wait_for(state="visible")
     botao.click()
     

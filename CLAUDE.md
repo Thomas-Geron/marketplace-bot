@@ -322,6 +322,18 @@ num `<span>` dentro do `<button>`; use `:has(span...)` ou `:has-text()`).
   foi escrito a partir da estrutura do painel, com verificação e
   `dump_diagnostico`. A primeira exclusão real fecha a calibração.
 
+- **Facebook mudou de nome de campos** (30/12/2026, conferido ao vivo): o botão final
+  do Marketplace é "Postar" (era "Publicar"), a cor "Prata" virou "Prateado" e entrou
+  "Bordô"; na Compra, a página do anúncio ganhou uma cópia escondida do botão "Enviar
+  mensagem", e o bot parava por achar dois. Os nomes antigos ficam de reserva em
+  `CORES_FB` e `SEL_PUBLICAR` (o Facebook muda a tela conta por conta). Botão de
+  publicar só por nome EXATO: por pedaço de texto casaria com "Promover classificado
+  após publicar", que é anúncio pago.
+- **`python checar_facebook.py`** percorre as telas do Marketplace (anunciar e comprar)
+  com o login do bot, marca `MUDOU` no que não bate e lista as opções de cada campo;
+  `python checar_facebook.py pagina` confere o post pela Página. Não publica, não envia
+  e não exclui. Rodar quando alguém disser que "o bot não acha o botão/campo".
+
 - **Facebook (Venda) calibrado** (jul/2026) com capturas reais: campos
   estruturados preenchidos (tipo "Carro/picape", ano, fabricante, km,
   cor, combustível, câmbio, estilo da carroceria). **Estilo da carroceria
